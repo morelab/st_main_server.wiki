@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Swagger UI</title>
+    <link
+        href="https://fonts.googleapis.com/css?family=Open+Sans:400,700|Source+Code+Pro:300,600|Titillium+Web:400,600,700"
+        rel="stylesheet">
+    <link rel="stylesheet" type="text/css"
+        href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/3.2.2/swagger-ui.css">
+    <style>
+        html {
+            box-sizing: border-box;
+            overflow: -moz-scrollbars-vertical;
+            overflow-y: scroll;
+        }
+
+        *,
+        *:before,
+        *:after {
+            box-sizing: inherit;
+        }
+
+        body {
+            margin: 0;
+            background: #fafafa;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="swagger-ui"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/3.2.2/swagger-ui-bundle.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/3.2.2/swagger-ui-standalone-preset.js"></script>
+    <script>
+        window.onload = function () {
+
+            var spec = {
+                "openapi": "3.0.0",
+                "info": {
+                    "contact": {
+                        "email": "koldo.urrosolo@opendeusto.es"
+                    },
+                    "description": "API rest que realiza equivalencias a partir de KW/H. La tabla de equivalencias se obtiene de un [fichero sqlite3](https://github.com/zapico/kilowhat/blob/master/db/development.sqlite3) que ese encuentra en el siguiente repositorio de [GitHub](https://github.com/zapico/kilowhat/)",
+                    "title": "Equivalencia energética"
+                },
+                "servers": [
+                    {
+                        "description": "Development server",
+                        "url": "http://localhost:4001/"
+                    }
+                ],
+                "tags": [
+                    {
+                        "description": "Equivalencias",
+                        "name": "Equivalencia"
+                    }
+                ],
+                "paths": {
+                    "/equivalencia": {
+                        "post": {
+                            "description": "Realiza la equivalencia del consumo realizado en las últimas 24 horas.",
+                            "operationId": "equivalencia",
+                            "requestBody": {
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "$ref": "#/components/schemas/equivalencia"
+                                        }
+                                    }
+                                },
+                                "description": "Ubicación del smartplug"
+                            },
+                            "responses": {
+                                "200": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/responseEquivalencia"
+                                            }
+                                        }
+                                    },
+                                    "description": "Equivalencia del consumo"
+                                },
+                                "404": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/smartplugNoEncontrado"
+                                            }
+                                        }
+                                    },
+                                    "description": "No se ha encontrado el smartplug"
+                                }
+                            },
+                            "summary": "Realiza la equivalencia del consumo",
+                            "tags": [
+                                "Equivalencia"
+                            ],
+                            "x-eov-operation-handler": "controllers/EquivalenciaController"
+                        }
+                    }
+                },
+                "components": {
+                    "schemas": {
+                        "equivalencia": {
+                            "additionalProperties": false,
+                            "example": {
+                                "ubicacion": "sp_w.r1.c3"
+                            },
+                            "properties": {
+                                "ubicacion": {
+                                    "description": "Ubicación donde se encuentra el smartplug. Tiene el siguiente formato: sp_w.r{Fila}.c{Columna} *Hay que sustituir el valor de Fila y Columna por el correspondiente.\n",
+                                    "maxLength": 12,
+                                    "pattern": "sp_w.r\\d{1,2}.c\\d{1,2}",
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "responseEquivalencia": {
+                            "additionalProperties": false,
+                            "example": {
+                                "msg": "In the las 24h consumption has been equal to 167.5530 km driving an electric car"
+                            },
+                            "properties": {
+                                "msg": {
+                                    "description": "Resultado de la operación",
+                                    "maxLength": 100,
+                                    "minLength": 1,
+                                    "pattern": "[a-zA-Z0-9\\s]+",
+                                    "type": "string"
+                                }
+                            },
+                            "readOnly": true,
+                            "type": "object"
+                        },
+                        "smartplugNoEncontrado": {
+                            "additionalProperties": false,
+                            "example": {
+                                "msg": "El smartplug no se ha encontrado"
+                            },
+                            "properties": {
+                                "msg": {
+                                    "description": "Smartplug no se ha encontrado",
+                                    "maxLength": 29,
+                                    "minLength": 29,
+                                    "pattern": "[a-zA-Z\\s]+",
+                                    "type": "string"
+                                }
+                            },
+                            "readOnly": true,
+                            "type": "object"
+                        }
+                    }
+                }
+            };
+
+            // Build a system
+            const ui = SwaggerUIBundle({
+                spec: spec,
+                dom_id: '#swagger-ui',
+                deepLinking: true,
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                ],
+                plugins: [
+                    SwaggerUIBundle.plugins.DownloadUrl
+                ],
+            })
+
+            window.ui = ui
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Swagger UI</title>
+    <link
+        href="https://fonts.googleapis.com/css?family=Open+Sans:400,700|Source+Code+Pro:300,600|Titillium+Web:400,600,700"
+        rel="stylesheet">
+    <link rel="stylesheet" type="text/css"
+        href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/3.2.2/swagger-ui.css">
+    <style>
+        html {
+            box-sizing: border-box;
+            overflow: -moz-scrollbars-vertical;
+            overflow-y: scroll;
+        }
+
+        *,
+        *:before,
+        *:after {
+            box-sizing: inherit;
+        }
+
+        body {
+            margin: 0;
+            background: #fafafa;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="swagger-ui"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/3.2.2/swagger-ui-bundle.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/3.2.2/swagger-ui-standalone-preset.js"></script>
+    <script>
+        window.onload = function () {
+
+            var spec = {
+                "openapi": "3.0.0",
+                "info": {
+                    "contact": {
+                        "email": "koldo.urrosolo@opendeusto.es"
+                    },
+                    "description": "API rest que se encarga de encender, apagar los smartplugs. Hace uso de de un script de Python para ello. El repositorio del script oríginal se encuentra en la siguiente repositorio de [GitHub](https://github.com/softScheck/tplink-smartplug). La API está desarrollada en Node.js y hace uso de varias librerías para encontrar el smartplug correspondiente.",
+                    "title": "Smartplug switch API"
+                },
+                "externalDocs": {
+                    "description": "Lista de todos los posibles comandos",
+                    "url": "https://github.com/softScheck/tplink-smartplug/blob/master/tplink-smarthome-commands.txt"
+                },
+                "servers": [
+                    {
+                        "description": "Development server",
+                        "url": "http://localhost:4000/"
+                    }
+                ],
+                "tags": [
+                    {
+                        "description": "Conjunto de acciones",
+                        "name": "Acciones"
+                    },
+                    {
+                        "description": "Información sobre el smartplug",
+                        "name": "Información"
+                    }
+                ],
+                "paths": {
+                    "/apagar": {
+                        "post": {
+                            "description": "Se apaga el smartplug indicado por su ubicación. Para ello, el primer paso es obtener la tabla con las direcciones IP/MAC de la red. Seguido, se busca la dirección MAC relacionada a la ubicación. Finalmente se ejecuta el Script de Python, el cual es el encargado de apagar el smartplug.",
+                            "operationId": "apagar",
+                            "requestBody": {
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "$ref": "#/components/schemas/acciones"
+                                        }
+                                    }
+                                },
+                                "description": "Ubicación del smartplug",
+                                "required": true
+                            },
+                            "responses": {
+                                "200": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/responseApagar"
+                                            }
+                                        }
+                                    },
+                                    "description": "El smartplug se ha apagado correctamente"
+                                },
+                                "404": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/smartplugNoEncontrado"
+                                            }
+                                        }
+                                    },
+                                    "description": "No se ha encontrado el smartplug"
+                                },
+                                "default": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/responseApagar"
+                                            }
+                                        }
+                                    },
+                                    "description": "Respuesta por defecto"
+                                }
+                            },
+                            "summary": "Apaga el smartplug",
+                            "tags": [
+                                "Acciones"
+                            ],
+                            "x-eov-operation-handler": "controllers/AccionesController"
+                        }
+                    },
+                    "/encender": {
+                        "post": {
+                            "description": "Se enciende el smartplug indicado por su ubicación. Para ello, el primer paso es obtener la tabla con las direcciones IP/MAC de la red. Seguido, se busca la dirección MAC relacionada a la ubicación. Finalmente se ejecuta el Script de Python, el cual es el encargado de encender el smartplug.",
+                            "operationId": "encender",
+                            "requestBody": {
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "$ref": "#/components/schemas/acciones"
+                                        }
+                                    }
+                                },
+                                "description": "Ubicación del smartplug",
+                                "required": true
+                            },
+                            "responses": {
+                                "200": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/responseEncender"
+                                            }
+                                        }
+                                    },
+                                    "description": "El smartplug se ha encendido correctamente"
+                                },
+                                "404": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/smartplugNoEncontrado"
+                                            }
+                                        }
+                                    },
+                                    "description": "No se ha encontrado el smartplug"
+                                },
+                                "default": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/responseEncender"
+                                            }
+                                        }
+                                    },
+                                    "description": "Respuesta por defecto"
+                                }
+                            },
+                            "summary": "Enciende el smartplug",
+                            "tags": [
+                                "Acciones"
+                            ],
+                            "x-eov-operation-handler": "controllers/AccionesController"
+                        }
+                    },
+                    "/info": {
+                        "post": {
+                            "description": "Se obtiene la información del smartplug indicado por su ubicación. Para ello, el primer paso es obtener la tabla con las direcciones IP/MAC de la red. Seguido, se busca la dirección MAC relacionada a la ubicación. Finalmente se ejecuta el Script de Python, el cual es el encargado de obtener la información del smartplug.",
+                            "operationId": "info",
+                            "requestBody": {
+                                "content": {
+                                    "application/json": {
+                                        "schema": {
+                                            "$ref": "#/components/schemas/acciones"
+                                        }
+                                    }
+                                },
+                                "description": "Ubicación del smartplug",
+                                "required": true
+                            },
+                            "responses": {
+                                "200": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/responseInformacion"
+                                            }
+                                        }
+                                    },
+                                    "description": "Se ha obtenido la información del smartplug."
+                                },
+                                "404": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/smartplugNoEncontrado"
+                                            }
+                                        }
+                                    },
+                                    "description": "No se ha encontrado el smartplug"
+                                },
+                                "default": {
+                                    "content": {
+                                        "application/json": {
+                                            "schema": {
+                                                "$ref": "#/components/schemas/responseInformacion"
+                                            }
+                                        }
+                                    },
+                                    "description": "Respuesta por defecto"
+                                }
+                            },
+                            "summary": "Información del smartplug",
+                            "tags": [
+                                "Información"
+                            ],
+                            "x-eov-operation-handler": "controllers/InformacionController"
+                        }
+                    }
+                },
+                "components": {
+                    "schemas": {
+                        "acciones": {
+                            "additionalProperties": false,
+                            "example": {
+                                "ubicacion": "sp_w.r1.c3"
+                            },
+                            "properties": {
+                                "ubicacion": {
+                                    "description": "Ubicación donde se encuentra el smartplug. Tiene el siguiente formato: sp_w.r{Fila}.c{Columna} *Hay que sustituir el valor de Fila y Columna por el correspondiente.\n",
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "responseEncender": {
+                            "additionalProperties": false,
+                            "example": {
+                                "msg": "Se ha encendido el smartplug"
+                            },
+                            "properties": {
+                                "msg": {
+                                    "description": "Resultado de la operación",
+                                    "maxLength": 28,
+                                    "minLength": 28,
+                                    "pattern": "[a-zA-Z\\s]+",
+                                    "type": "string"
+                                }
+                            },
+                            "readOnly": true,
+                            "type": "object"
+                        },
+                        "responseApagar": {
+                            "additionalProperties": false,
+                            "example": {
+                                "msg": "Se ha apagado el smartplug"
+                            },
+                            "properties": {
+                                "msg": {
+                                    "description": "Resultado de la operación",
+                                    "maxLength": 28,
+                                    "minLength": 28,
+                                    "pattern": "[a-zA-Z\\s]+",
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "responseInformacion": {
+                            "additionalProperties": false,
+                            "example": {
+                                "info": "\"system\": {\n            \"get_sysinfo\": {\n                \"sw_ver\": \"1.4.3 Build 171009 Rel.104144\",\n                \"hw_ver\": \"2.0\",\n                \"type\": \"IOT.SMARTPLUGSWITCH\",\n                \"model\": \"HS110(EU)\",\n                \"mac\": \"AC:84:C6:59:CD:F3\",\n                \"dev_name\": \"Smart Wi-Fi Plug With Energy Monitoring\",\n                \"alias\": \"TP-LINK_Smart Plug_CDF3\",\n                \"relay_state\": 0,\n                \"on_time\": 0,\n                \"active_mode\": \"none\",\n                \"feature\": \"TIM:ENE\",\n                \"updating\": 0,\n                \"icon_hash\": \"\",\n                \"rssi\": -38,\n                \"led_off\": 0,\n                \"longitude_i\": 0,\n                \"latitude_i\": 0,\n                \"hwId\": \"044A516EE63C875F9458DA25C2CCC5A0\",\n                \"fwId\": \"00000000000000000000000000000000\",\n                \"deviceId\": \"8006D517889352B8F865E5BE1F436D201A07CDE1\",\n                \"oemId\": \"1998A14DAA86E4E001FD7CAF42868B5E\",\n                \"err_code\": 0\n            }\n        }\n"
+                            },
+                            "properties": {
+                                "info": {
+                                    "description": "Resultado de la operación",
+                                    "type": "string"
+                                }
+                            },
+                            "readOnly": true,
+                            "type": "object"
+                        },
+                        "smartplugNoEncontrado": {
+                            "additionalProperties": false,
+                            "example": {
+                                "msg": "El smartplug no se ha encontrado"
+                            },
+                            "properties": {
+                                "msg": {
+                                    "description": "Smartplug no se ha encontrado",
+                                    "maxLength": 29,
+                                    "minLength": 29,
+                                    "pattern": "[a-zA-Z\\s]+",
+                                    "type": "string"
+                                }
+                            },
+                            "readOnly": true,
+                            "type": "object"
+                        }
+                    }
+                }
+            };
+
+            // Build a system
+            const ui = SwaggerUIBundle({
+                spec: spec,
+                dom_id: '#swagger-ui',
+                deepLinking: true,
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                ],
+                plugins: [
+                    SwaggerUIBundle.plugins.DownloadUrl
+                ],
+            })
+
+            window.ui = ui
+        }
+    </script>
+</body>
+
+</html>
