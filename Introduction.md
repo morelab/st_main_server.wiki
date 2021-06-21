@@ -19,7 +19,7 @@ In addition, all microservices can receive requests in case specific data is wan
 
 The system architecture is shown in the following diagram:
 
-![Architecture](https://res.cloudinary.com/dmgyattwm/image/upload/v1624270861/architecture_aupqsk.png)
+![Architecture](./_static/images/architecture.svg)
 
 > For more information about IoToad check [IoToad documentation](https://iotoad-docs.readthedocs.io/en/latest/)
 
