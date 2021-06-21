@@ -62,3 +62,4 @@ As mentioned before, the response would a JSON with the equivalence. For example
 
 .. note::
     The ``"ubicacion"`` atribute is the location of the SmartPlug stored in ETCD.
+    
