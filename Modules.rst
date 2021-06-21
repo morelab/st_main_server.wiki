@@ -2,7 +2,7 @@ Modules
 ============
 The modules of the system are the ones that appear in the following diagram: 
 
-.. image:: _static/images/architecture.png
+.. image:: _static/images/architecture.svg
     :alt: Architecture
 
 st_web
