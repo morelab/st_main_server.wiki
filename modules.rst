@@ -19,25 +19,6 @@ All the user authentication process has been done using a cookie with a JWT insi
 
 To obtain consumption information it is compulsory to be connected to IoToad external module.
 
-st_smartplugs_api
--------------------
-This module is a HTTP REST API responsible for the smartplugs commands (ON and OFF) and for getting the SmartPlug information. 
-
-The selected SmartPlug specified in the request body. For example:
-
-``/info``
-
-.. code-block:: json
-
-   {
-        "ubicacion": "sp_w.r1.c3"
-   }
-
-This query is going to get the information of the SmartPlug located in the first row and third column. The endpoints to swtich on and switch off have the same request body, and the endpoints are ``/encender`` and ``/apagar`` respectively. 
-
-.. note::
-    The ``"ubicacion"`` atribute is the location of the SmartPlug stored in ETCD.
-
 st_equivalencias
 -----------------
 This module is a HTTP REST API responsible for calculating a random equivalence for the consumption done by a certain user in the last 24 hours. The equivalence table (sqlite3 database file) is downloaded from an external GitHub repository. Database file can be found `here <https://github.com/zapico/kilowhat/blob/master/db/development.sqlite3>`_. 
@@ -62,4 +43,3 @@ As mentioned before, the response would a JSON with the equivalence. For example
 
 .. note::
     The ``"ubicacion"`` atribute is the location of the SmartPlug stored in ETCD.
-    
